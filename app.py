@@ -1,7 +1,8 @@
 # backend/app.py
 
 import os
-import json
+import re
+import uuid
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import model_analyzer
@@ -21,10 +22,14 @@ if not os.path.exists(UPLOAD_FOLDER):
 def health_check():
     return "Backend is running!"
 
-# 您原来的分析路由
+def _safe_suffix(filename):
+    """只保留形如 .mp3 的扩展名，其余（含路径分隔符等）一律丢弃。"""
+    suffix = os.path.splitext(filename)[1].lower()
+    return suffix if re.fullmatch(r'\.[a-z0-9]{1,10}', suffix) else ''
+
+
 @app.route('/analyze', methods=['POST'])
 def analyze_music():
-    # ... 您现有的 analyze_music 函数代码保持不变 ...
     """
     接收上传的音乐文件，调用模型进行分析，并返回结果。
     """
@@ -38,19 +43,16 @@ def analyze_music():
     if file.filename == '':
         return jsonify({"error": "未选择文件"}), 400
 
-    # 3. 保存上传的文件
-    if file:
-        filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-        file.save(filepath)
-
-        # 4. 调用你的核心分析逻辑
-        # 这个函数会处理文件并返回一个包含评分和评论的字典
+    # 3. 用随机文件名保存，避免客户端文件名里的 ../ 写到 uploads 之外
+    filepath = os.path.join(UPLOAD_FOLDER, uuid.uuid4().hex + _safe_suffix(file.filename))
+    file.save(filepath)
+    try:
+        # 4. 调用核心分析逻辑，返回包含评分和评论（或 error）的字典
         analysis_result = model_analyzer.analyze(file.filename, filepath)
-
-        # 5. （可选）清理上传的文件
+    finally:
+        # 5. 无论分析成功与否都删掉临时文件
         os.remove(filepath)
 
-        # 6. 将结果以 JSON 格式返回给前端
-        return jsonify(analysis_result)
-
-    return jsonify({"error": "文件上传失败"}), 500
+    if 'error' in analysis_result:
+        return jsonify(analysis_result), 500
+    return jsonify(analysis_result)
