@@ -42,6 +42,7 @@ import placeholderImage from './assets/vinyl-placeholder.jpg';
 import ResultCard from './components/ResultCard.vue';
 import ThemeSwitcher from './components/ThemeSwitcher.vue';
 import UploadSection from './components/UploadSection.vue';
+import { createCoverObjectUrl, replaceAlbumArtUrl, revokeIfBlobUrl } from './utils/albumArt';
 
 // 后端地址来自构建时的环境变量，见 .env.example；为空表示没有可用的后端
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
@@ -58,6 +59,7 @@ export default {
       apiBase: API_BASE,
       musicObjectURL: null,
       albumArtUrl: placeholderImage,
+      isUnmounted: false,
       // 【新功能】添加 theme 状态，默认为 'dark'
       theme: 'dark',
     };
@@ -71,8 +73,8 @@ export default {
       this.isLoading = true;
       this.selectedFileName = this.selectedFile.name;
 
-      if (this.musicObjectURL) URL.revokeObjectURL(this.musicObjectURL);
-      if (this.albumArtUrl.startsWith('blob:')) URL.revokeObjectURL(this.albumArtUrl);
+      revokeIfBlobUrl(this.musicObjectURL);
+      this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
 
       this.musicObjectURL = URL.createObjectURL(this.selectedFile);
 
@@ -82,22 +84,22 @@ export default {
           .setTagsToRead(['picture'])
           .read({
             onSuccess: (tag) => {
-              const {picture} = tag.tags;
-              if (picture) {
-                const base64String = btoa(String.fromCharCode.apply(null, picture.data));
-                this.albumArtUrl = `data:${picture.format};base64,${base64String}`;
-              } else {
-                this.albumArtUrl = placeholderImage;
+              const nextCoverUrl = createCoverObjectUrl(tag.tags.picture);
+              if (this.isUnmounted || this.selectedFile !== file) {
+                revokeIfBlobUrl(nextCoverUrl);
+                return;
               }
+              this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, nextCoverUrl, placeholderImage);
             },
             onError: (error) => {
+              if (this.isUnmounted || this.selectedFile !== file) return;
               console.error('无法读取音频元数据:', error);
-              this.albumArtUrl = placeholderImage;
+              this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
             }
           });
       } else {
         console.error("jsmediatags 未能加载");
-        this.albumArtUrl = placeholderImage;
+        this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
       }
 
       const formData = new FormData();
@@ -135,8 +137,9 @@ export default {
   },
 
   beforeUnmount() {
-    if (this.musicObjectURL) URL.revokeObjectURL(this.musicObjectURL);
-    if (this.albumArtUrl.startsWith('blob:')) URL.revokeObjectURL(this.albumArtUrl);
+    this.isUnmounted = true;
+    revokeIfBlobUrl(this.musicObjectURL);
+    revokeIfBlobUrl(this.albumArtUrl);
   },
 };
 </script>
