@@ -1,8 +1,17 @@
 # Tuneprint · 声纹
 
-上传一段音乐，由深度学习模型给出 AI 评论和星级评分。2025 年课程项目「音乐智能分析平台」的前端（Vue 3 + Vite）和后端（Flask）合并后的仓库。
+[![Online Demo](https://img.shields.io/badge/Online_Demo-GitHub_Pages-1DB954?logo=github)](https://qua-drant.github.io/Tuneprint/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**线上 Demo：<https://qua-drant.github.io/Tuneprint/>**（演示后端已下线，只能浏览界面）
+上传一段音乐，由基于 [MuQ-MuLan](https://github.com/tencent-ailab/MuQ) 音频-文本联合表征训练的深度学习模型给出星级评分与 AI 乐评。本项目为**中山大学 SGES 2025 机器学习课程作业**「音乐智能分析平台」的前端（Vue 3 + Vite）与后端（Flask）合并仓库。
+
+**Tuneprint** is an AI-powered music rating and critique web application developed as a 2025 Machine Learning course project at SGES, Sun Yat-sen University. Given an uploaded audio track, it generates a star rating and a natural-language music review using custom downstream models built upon [MuQ-MuLan](https://github.com/tencent-ailab/MuQ) audio-text representations, combining a Vue 3 + Vite frontend with a Flask inference backend. While the live inference server is currently offline, you can preview built-in sample analyses directly in the [online demo](https://qua-drant.github.io/Tuneprint/).
+
+**线上 Demo：<https://qua-drant.github.io/Tuneprint/>**（演示后端已下线，可在页面点击「查看示例结果」体验内置多风格评分与乐评）
+
+| 深色主题 (Dark) | 浅色主题 (Light) |
+| :---: | :---: |
+| ![深色主题界面截图](frontend/docs/screenshots/dark.png) | ![浅色主题界面截图](frontend/docs/screenshots/light.png) |
 
 ## 目录结构
 
