@@ -1,9 +1,15 @@
-name: CI
+name: Backend CI
 
 on:
   push:
     branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
   pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
 
 permissions:
   contents: read
@@ -11,6 +17,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +30,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: backend/requirements.txt
       - name: 安装 Web 层依赖
         run: pip install -r requirements.txt
       - name: 语法检查
