@@ -2,7 +2,7 @@
   <div id="app-container" :class="theme === 'light' ? 'light-theme' : ''">
     <header class="spotify-header">
       <div class="header-content">
-        <h1>音乐智能分析 ✨</h1>
+        <h1>Tuneprint · 声纹 ✨</h1>
         <p>上传你的音乐，即刻获得AI生成的评分与评论</p>
       </div>
       <ThemeSwitcher :theme="theme" @toggle="toggleTheme" />

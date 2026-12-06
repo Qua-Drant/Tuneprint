@@ -1,9 +1,9 @@
-# 音乐智能分析平台 - 后端
+# Tuneprint · 声纹 - 后端
 
-本项目是 2025 年课程项目「音乐智能分析平台」的 Flask 后端：接收前端上传的音频文件，调用深度学习模型生成评论和评分，以 JSON 返回。前端见 [music-analyzer-frontend](https://github.com/Qua-Drant/music-analyzer-frontend)。
+本项目是 2025 年课程项目「音乐智能分析平台」的 Flask 后端：接收前端上传的音频文件，调用深度学习模型生成评论和评分，以 JSON 返回。前端见 [frontend/](../frontend)。
 
-> **注意：克隆本仓库后无法独立跑出真实分析结果。**
-> 模型代码 `masterwork_2/` 包和两个权重文件 `weights/best_model_new.pt`、`weights/final_model_score.pth` 都**不在本仓库里**。仓库里只有 Web 层（`app.py`）和调用模型的胶水代码（`model_analyzer.py`）；单元测试用假模型代替，可以独立运行。
+> **注意：克隆后无法独立跑出真实分析结果。**
+> 模型代码 `masterwork_2/` 包和两个权重文件 `weights/best_model_new.pt`、`weights/final_model_score.pth` 都**不在仓库里**。仓库里只有 Web 层（`app.py`）和调用模型的胶水代码（`model_analyzer.py`）；单元测试用假模型代替，可以独立运行。
 
 ## 目录
 
@@ -23,8 +23,8 @@
 ## 本地运行
 
 ```bash
-git clone https://github.com/Qua-Drant/music-analyzer-backend.git
-cd music-analyzer-backend
+git clone https://github.com/Qua-Drant/Tuneprint.git
+cd Tuneprint/backend
 python -m venv venv
 source venv/bin/activate          # Windows：venv\Scripts\activate
 pip install -r requirements.txt   # 只跑测试时用这个
@@ -70,4 +70,4 @@ curl -F "musicFile=@song.mp3" http://localhost:5000/analyze
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](../LICENSE)
