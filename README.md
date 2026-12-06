@@ -3,7 +3,15 @@
 
 这是一个现代化的、响应式的 Web 应用前端。它提供了一个优雅的用户界面，允许用户上传音频文件，并通过调用后端 AI 模型，获得即时的、智能化的音乐评分和评论。
 
-**[➡️ 点击此处访问线上 Demo](https://qua-drant.github.io/music-analyzer-app/)**
+**[➡️ 点击此处访问线上 Demo](https://qua-drant.github.io/music-analyzer-frontend/)**
+
+> 演示用的后端已下线，线上 Demo 只能浏览界面，会提示「演示后端已下线」。自己部署 [后端](https://github.com/Qua-Drant/music-analyzer-backend) 后按下文「连接后端」配置即可分析。
+
+| 深色 | 浅色 |
+|---|---|
+| ![深色模式](docs/screenshots/dark.png) | ![浅色模式](docs/screenshots/light.png) |
+
+*截图中的分析结果是示例数据（本地用模拟后端返回）。*
 
 ---
 
@@ -29,18 +37,17 @@
 如需在本地运行此项目，请按以下步骤操作：
 
 1.  **前提条件**:
-    确保您的电脑已安装 [Node.js](https://nodejs.org/) (v18+)。
+    确保您的电脑已安装 [Node.js](https://nodejs.org/) (v20+)。
 
 2.  **克隆仓库**:
     ```bash
-    git clone [https://github.com/Qua-Drant/music-analyzer-app.git](https://github.com/Qua-Drant/music-analyzer-app.git)
+    git clone https://github.com/Qua-Drant/music-analyzer-frontend.git
     ```
 
 3.  **进入项目目录**:
     ```bash
-    cd music-analyzer-app 
+    cd music-analyzer-frontend
     ```
-    *(如果您将前后端放在一个仓库，请确保进入 `frontend` 目录)*
 
 4.  **安装依赖**:
     ```bash
@@ -55,14 +62,16 @@
 
 ### 🔗 连接后端
 
-此前端项目需要一个正在运行的后端服务来提供分析功能。
+此前端需要一个正在运行的后端服务来提供分析功能。后端地址通过构建时的环境变量 `VITE_API_BASE` 配置（不带末尾的 `/analyze`）：
 
--   请在 `src/App.vue` 文件中，找到 `axios.post` 这一行。
--   将其中的 URL 地址修改为您后端服务的实际地址。
-
-```javascript
-// src/App.vue
-const response = await axios.post('http://您的后端服务地址/analyze', formData, ...);
+```bash
+cp .env.example .env.local
+# 编辑 .env.local，例如：VITE_API_BASE=http://localhost:5000
+npm run dev
 ```
+
+未设置 `VITE_API_BASE` 时，页面显示「演示后端已下线」，上传按钮不可用；设置了但连不上时，上传后提示「演示后端已下线（无法连接到服务器）」。
+
+GitHub Pages 上的线上 Demo 由 `.github/workflows/deploy.yml` 构建，后端地址取自仓库变量（Settings → Secrets and variables → Actions → Variables）`VITE_API_BASE`。
 
 ---

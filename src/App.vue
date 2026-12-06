@@ -5,21 +5,13 @@
         <h1>音乐智能分析 ✨</h1>
         <p>上传你的音乐，即刻获得AI生成的评分与评论</p>
       </div>
-      <button @click="toggleTheme" class="theme-switcher" aria-label="切换主题">
-        <svg v-if="theme === 'dark'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        <svg v-if="theme === 'light'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-      </button>
+      <ThemeSwitcher :theme="theme" @toggle="toggleTheme" />
     </header>
 
     <main class="content-area">
-      <div class="upload-section">
-        <input type="file" @change="handleFileSelect" ref="fileInput" style="display: none;" accept="audio/*">
-        <button @click="triggerFileInput" class="upload-button" :disabled="isLoading">
-          <span v-if="!isLoading">选择音乐文件</span>
-          <span v-else>分析中...</span>
-        </button>
-        <p v-if="selectedFileName" class="file-name">已选择: {{ selectedFileName }}</p>
-      </div>
+      <p v-if="!apiBase" class="backend-notice">演示后端已下线，当前只能浏览界面。自行部署后端后，设置环境变量 VITE_API_BASE 即可分析。</p>
+
+      <UploadSection :is-loading="isLoading" :disabled="!apiBase" :selected-file-name="selectedFileName" @select="analyzeFile" />
 
       <div v-if="isLoading" class="loading-spinner"></div>
 
@@ -27,40 +19,7 @@
         <p>出错了: {{ error }}</p>
       </div>
 
-      <div v-if="result" class="result-card">
-        <div class="card-content">
-          <div class="info-section">
-            <h2 class="track-title">🎧 {{ result.track_name }}</h2>
-            <div class="rating">
-              <span class="stars">{{ '★'.repeat(Math.round(result.rating)) }}{{ '☆'.repeat(5 - Math.round(result.rating)) }}</span>
-              <span class="score">{{ result.rating.toFixed(1) }} / 5.0</span>
-            </div>
-
-            <audio
-              v-if="musicObjectURL"
-              :src="musicObjectURL"
-              @play="isAudioPlaying = true"
-              @pause="isAudioPlaying = false"
-              @ended="isAudioPlaying = false"
-              controls
-              class="audio-player">
-            </audio>
-
-            <p class="comment">"{{ result.comment }}"</p>
-          </div>
-
-          <div class="cover-section">
-            <div class="vinyl-wrapper">
-              <img
-                :src="albumArtUrl"
-                alt="Album Cover"
-                class="vinyl-cover"
-                :class="{ 'playing': isAudioPlaying }"
-              >
-            </div>
-          </div>
-        </div>
-      </div>
+      <ResultCard v-if="result" :result="result" :audio-url="musicObjectURL" :album-art-url="albumArtUrl" />
     </main>
 
     <footer class="app-footer">
@@ -80,8 +39,15 @@ import 'jsmediatags/dist/jsmediatags.min.js';
 const jsmediatags = window.jsmediatags;
 
 import placeholderImage from './assets/vinyl-placeholder.jpg';
+import ResultCard from './components/ResultCard.vue';
+import ThemeSwitcher from './components/ThemeSwitcher.vue';
+import UploadSection from './components/UploadSection.vue';
+
+// 后端地址来自构建时的环境变量，见 .env.example；为空表示没有可用的后端
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
 export default {
+  components: { ResultCard, ThemeSwitcher, UploadSection },
   data() {
     return {
       selectedFile: null,
@@ -89,26 +55,19 @@ export default {
       result: null,
       isLoading: false,
       error: null,
+      apiBase: API_BASE,
       musicObjectURL: null,
       albumArtUrl: placeholderImage,
-      isAudioPlaying: false,
       // 【新功能】添加 theme 状态，默认为 'dark'
       theme: 'dark',
     };
   },
   methods: {
-    triggerFileInput() {
-      this.$refs.fileInput.value = '';
-      this.$refs.fileInput.click();
-    },
-
-    async handleFileSelect(event) {
-      this.selectedFile = event.target.files[0];
-      if (!this.selectedFile) return;
+    async analyzeFile(file) {
+      this.selectedFile = file;
 
       this.result = null;
       this.error = null;
-      this.isAudioPlaying = false;
       this.isLoading = true;
       this.selectedFileName = this.selectedFile.name;
 
@@ -145,15 +104,14 @@ export default {
       formData.append('musicFile', this.selectedFile);
 
       try {
-        // 问题出在这里：URL 的末尾缺少了 /analyze
-        const response = await axios.post('https://ad0f-2001-250-3002-3270-00-bcf.ngrok-free.app/analyze', formData, {
+        const response = await axios.post(`${this.apiBase}/analyze`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
         });
         this.result = response.data;
       } catch (err) {
-        this.error = err.response ? (err.response.data.error || '分析失败') : '无法连接到服务器';
+        this.error = err.response ? (err.response.data.error || '分析失败') : '演示后端已下线（无法连接到服务器）';
         console.error(err);
       } finally {
         this.isLoading = false;
@@ -183,11 +141,7 @@ export default {
 };
 </script>
 
-// 这是一个用于触发部署的无意义的注释
-
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
-
 /* =================================================================
    CSS 变量定义
  ================================================================= */
@@ -231,7 +185,7 @@ export default {
 
 body {
   color: var(--color-text-primary);
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   margin: 0;
   padding: 0;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -318,6 +272,7 @@ body {
 .file-name { color: var(--color-text-secondary); margin-top: 15px; font-size: 0.9em; }
 .loading-spinner { border: 4px solid rgba(128, 128, 128, 0.2); border-left-color: var(--color-accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 40px auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.backend-notice { margin-bottom: 20px; color: var(--color-text-secondary); background-color: var(--color-card); padding: 12px 15px; border-radius: 8px; }
 .error-message { margin-top: 20px; color: var(--color-error-text); background-color: var(--color-error-bg); padding: 15px; border-radius: 8px; }
 .result-card { margin-top: 40px; background-color: var(--color-card); padding: 24px; border-radius: 8px; box-shadow: 0 4px 20px var(--color-shadow); transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; animation: slide-fade-in 0.6s ease-out; }
 .result-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px var(--color-shadow), 0 0 25px var(--color-accent-hover); }
