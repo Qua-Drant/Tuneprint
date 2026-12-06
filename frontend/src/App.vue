@@ -9,7 +9,27 @@
     </header>
 
     <main class="content-area">
-      <p v-if="!apiBase" class="backend-notice">演示后端已下线，当前只能浏览界面。自行部署后端后，设置环境变量 VITE_API_BASE 即可分析。</p>
+      <div v-if="!apiBase" class="backend-notice">
+        <div class="backend-notice-header">
+          <p class="backend-notice-text">演示后端已下线，当前无法上传实时分析。可点击右侧按钮预览内置示例效果，或自行部署后端并设置环境变量 VITE_API_BASE。</p>
+          <button type="button" class="sample-toggle-button" @click="toggleSampleMode">
+            {{ isSampleMode ? '收起示例结果' : '查看示例结果' }}
+          </button>
+        </div>
+        <div v-if="isSampleMode" class="sample-tracks-bar" role="group" aria-label="切换示例曲目">
+          <span class="sample-tracks-label">示例曲目：</span>
+          <button
+            v-for="(item, index) in sampleList"
+            :key="item.id"
+            type="button"
+            class="sample-track-chip"
+            :class="{ active: selectedSampleIndex === index }"
+            @click="selectSample(index)"
+          >
+            {{ item.genre }} · {{ item.track_name }}
+          </button>
+        </div>
+      </div>
 
       <UploadSection :is-loading="isLoading" :disabled="!apiBase" :selected-file-name="selectedFileName" @select="analyzeFile" />
 
@@ -19,13 +39,21 @@
         <p>出错了: {{ error }}</p>
       </div>
 
+      <div v-if="isSampleMode && result" class="sample-result-banner" role="status">
+        <span class="sample-badge">示例结果</span>
+        <span>当前展示为内置示例数据（{{ sampleList[selectedSampleIndex].genre }}），并非实时上传分析结果</span>
+      </div>
+
       <ResultCard v-if="result" :result="result" :audio-url="musicObjectURL" :album-art-url="albumArtUrl" />
     </main>
 
     <footer class="app-footer">
-      <p>Crafted with ❤️ by the Gemini & Vue.js Team &copy; 2025</p>
+      <p>中山大学 SGES 2025 机器学习课程作业</p>
       <p><strong>制作团队：王怡潇、冯昱嘉、蔡意娴、刘奕志、胡育诚</strong></p>
-      <p>音乐分析技术由基于 腾讯MuQ-Mulan 的自训练模型 提供支持</p>
+      <p>
+        音乐分析技术基于 MuQ-MuLan 自训练模型 ·
+        <a href="https://github.com/Qua-Drant/Tuneprint" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      </p>
     </footer>
 
   </div>
@@ -34,11 +62,12 @@
 <script>
 import axios from 'axios';
 
-// 【修复】直接导入库的 UMD 版本来解决 Vite 的解析问题
+// 导入 jsmediatags 的 UMD 构建版本
 import 'jsmediatags/dist/jsmediatags.min.js';
 const jsmediatags = window.jsmediatags;
 
 import placeholderImage from './assets/vinyl-placeholder.jpg';
+import sampleResults from './data/sampleResults.json';
 import ResultCard from './components/ResultCard.vue';
 import ThemeSwitcher from './components/ThemeSwitcher.vue';
 import UploadSection from './components/UploadSection.vue';
@@ -54,19 +83,22 @@ export default {
       selectedFile: null,
       selectedFileName: '',
       result: null,
+      isSampleMode: false,
+      sampleList: sampleResults,
+      selectedSampleIndex: 0,
       isLoading: false,
       error: null,
       apiBase: API_BASE,
       musicObjectURL: null,
       albumArtUrl: placeholderImage,
       isUnmounted: false,
-      // 【新功能】添加 theme 状态，默认为 'dark'
       theme: 'dark',
     };
   },
   methods: {
     async analyzeFile(file) {
       this.selectedFile = file;
+      this.isSampleMode = false;
 
       this.result = null;
       this.error = null;
@@ -78,7 +110,6 @@ export default {
 
       this.musicObjectURL = URL.createObjectURL(this.selectedFile);
 
-      // 【重要】确保在使用 jsmediatags 之前，它已经被成功加载
       if (jsmediatags) {
         new jsmediatags.Reader(this.selectedFile)
           .setTagsToRead(['picture'])
@@ -125,6 +156,28 @@ export default {
     this.theme = this.theme === 'dark' ? 'light' : 'dark';
     // 将用户的选择保存到 localStorage
     localStorage.setItem('theme', this.theme);
+  },
+
+  toggleSampleMode() {
+    if (this.isSampleMode) {
+      this.isSampleMode = false;
+      this.result = null;
+      return;
+    }
+    revokeIfBlobUrl(this.musicObjectURL);
+    this.musicObjectURL = null;
+    this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
+    this.selectedFile = null;
+    this.selectedFileName = '';
+    this.error = null;
+    this.isSampleMode = true;
+    this.result = this.sampleList[this.selectedSampleIndex];
+  },
+
+  selectSample(index) {
+    this.selectedSampleIndex = index;
+    this.isSampleMode = true;
+    this.result = this.sampleList[index];
   },
 },
 
@@ -193,13 +246,12 @@ body {
   padding: 0;
   transition: background-color 0.3s ease, color 0.3s ease;
 
-  /* 【新效果】动态渐变背景 */
+  /* 动态渐变背景 */
   background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
   background-size: 400% 400%;
   animation: animate-gradient 15s ease infinite;
 }
 
-/* 【新增】定义渐变背景的移动动画 */
 @keyframes animate-gradient {
   0% {
     background-position: 0% 50%;
@@ -218,14 +270,12 @@ body {
   min-height: 100vh;
   padding: 5vh 0;
   box-sizing: border-box;
-  /* 【修改】背景色现在有一定透明度，能透出底下的动态渐变 */
+  /* 半透明背景与毛玻璃效果 */
   background-color: rgba(18, 18, 18, 0.6);
-  /* 【新增】毛玻璃效果，让背景渐变显得更柔和、有质感 */
   backdrop-filter: blur(10px);
   transition: background-color 0.3s ease;
 }
 
-/* 【新增】浅色模式下的容器背景 */
 #app-container.light-theme {
   background-color: rgba(255, 255, 255, 0.6);
 }
@@ -265,7 +315,7 @@ body {
 }
 
 /* =================================================================
-   组件样式 (所有其他样式保持不变)
+   组件样式
  ================================================================= */
 .theme-switcher { background: none; border: none; color: var(--color-text-secondary); cursor: pointer; padding: 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: color 0.3s ease, background-color 0.3s ease; }
 .theme-switcher:hover { color: var(--color-text-primary); background-color: var(--color-card); }
@@ -275,7 +325,18 @@ body {
 .file-name { color: var(--color-text-secondary); margin-top: 15px; font-size: 0.9em; }
 .loading-spinner { border: 4px solid rgba(128, 128, 128, 0.2); border-left-color: var(--color-accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 40px auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.backend-notice { margin-bottom: 20px; color: var(--color-text-secondary); background-color: var(--color-card); padding: 12px 15px; border-radius: 8px; }
+.backend-notice { margin-bottom: 20px; color: var(--color-text-secondary); background-color: var(--color-card); padding: 14px 18px; border-radius: 8px; }
+.backend-notice-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.backend-notice-text { margin: 0; flex: 1; min-width: 240px; line-height: 1.6; }
+.sample-toggle-button { background-color: var(--color-accent); color: #ffffff; border: none; padding: 10px 20px; border-radius: 500px; font-size: 0.95em; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background-color 0.2s, transform 0.2s; }
+.sample-toggle-button:hover { background-color: var(--color-accent-hover); transform: scale(1.03); }
+.sample-tracks-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
+.sample-tracks-label { font-size: 0.9em; color: var(--color-text-secondary); }
+.sample-track-chip { background: transparent; color: var(--color-text-primary); border: 1px solid rgba(128, 128, 128, 0.45); padding: 6px 14px; border-radius: 500px; font-size: 0.9em; cursor: pointer; transition: all 0.2s ease; }
+.sample-track-chip:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.sample-track-chip.active { background-color: var(--color-accent); border-color: var(--color-accent); color: #ffffff; font-weight: 600; }
+.sample-result-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 32px; margin-bottom: -24px; padding: 10px 16px; border-radius: 8px; background-color: var(--color-card); border: 1px solid var(--color-accent); color: var(--color-text-primary); font-size: 0.95em; }
+.sample-badge { display: inline-block; background-color: var(--color-accent); color: #ffffff; font-weight: 700; font-size: 0.85em; padding: 3px 10px; border-radius: 500px; letter-spacing: 0.04em; }
 .error-message { margin-top: 20px; color: var(--color-error-text); background-color: var(--color-error-bg); padding: 15px; border-radius: 8px; }
 .result-card { margin-top: 40px; background-color: var(--color-card); padding: 24px; border-radius: 8px; box-shadow: 0 4px 20px var(--color-shadow); transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; animation: slide-fade-in 0.6s ease-out; }
 .result-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px var(--color-shadow), 0 0 25px var(--color-accent-hover); }
@@ -299,7 +360,7 @@ audio::-webkit-media-controls-current-time-display, audio::-webkit-media-control
 @keyframes rotate-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* =================================================================
-   【新增】页脚样式
+   页脚样式
  ================================================================= */
 
 .app-footer {
@@ -315,6 +376,17 @@ audio::-webkit-media-controls-current-time-display, audio::-webkit-media-control
 .app-footer p {
   margin: 0.5rem 0; /* 为多行文本提供一些间距 */
   line-height: 1.5;
+}
+
+.app-footer a {
+  color: var(--color-accent);
+  font-weight: 600;
+  padding: 0;
+}
+
+.app-footer a:hover {
+  text-decoration: underline;
+  background-color: transparent;
 }
 
 /* =================================================================

@@ -5,7 +5,7 @@
 
 **[➡️ 点击此处访问线上 Demo](https://qua-drant.github.io/Tuneprint/)**
 
-> 演示用的后端已下线，线上 Demo 只能浏览界面，会提示「演示后端已下线」。自己部署 [后端](../backend) 后按下文「连接后端」配置即可分析。
+> 演示用的后端已下线，线上 Demo 无法上传实时分析，但可通过页面上的「查看示例结果」入口切换体验内置的多风格评分与乐评。自行部署 [后端](../backend) 后按下文「连接后端」配置即可实时分析。
 
 | 深色 | 浅色 |
 |---|---|
@@ -70,7 +70,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-未设置 `VITE_API_BASE` 时，页面显示「演示后端已下线」，上传按钮不可用；设置了但连不上时，上传后提示「演示后端已下线（无法连接到服务器）」。
+未设置 `VITE_API_BASE` 时，页面显示「演示后端已下线」，上传按钮不可用，并提供「查看示例结果」入口展示内置示例曲目的分析卡片；设置了但连不上时，上传后提示「演示后端已下线（无法连接到服务器）」。
 
 GitHub Pages 上的线上 Demo 由仓库根目录的 `.github/workflows/frontend.yml` 构建，后端地址取自仓库变量（Settings → Secrets and variables → Actions → Variables）`VITE_API_BASE`。
 
