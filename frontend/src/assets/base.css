@@ -1,21 +1,13 @@
-/* 最终正确的 base.css 文件 */
-
-/*
-  我们保留了这些非常有用的基础样式重置
-*/
+/* 基础样式重置 */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
   margin: 0;
   font-weight: normal;
-  /* 【关键修复】移除了错误的全局 position: relative; */
 }
 
-/*
-  我们只为 body 设置最基础的排版和字体平滑属性。
-  所有颜色和背景都交由 App.vue 控制。
-*/
+/* 基础排版与字体渲染设置 */
 body {
   min-height: 100vh;
   transition:

@@ -59,7 +59,7 @@
 <script>
 import axios from 'axios';
 
-// 【修复】直接导入库的 UMD 版本来解决 Vite 的解析问题
+// 导入 jsmediatags 的 UMD 构建版本
 import 'jsmediatags/dist/jsmediatags.min.js';
 const jsmediatags = window.jsmediatags;
 
@@ -87,7 +87,6 @@ export default {
       apiBase: API_BASE,
       musicObjectURL: null,
       albumArtUrl: placeholderImage,
-      // 【新功能】添加 theme 状态，默认为 'dark'
       theme: 'dark',
     };
   },
@@ -106,7 +105,6 @@ export default {
 
       this.musicObjectURL = URL.createObjectURL(this.selectedFile);
 
-      // 【重要】确保在使用 jsmediatags 之前，它已经被成功加载
       if (jsmediatags) {
         new jsmediatags.Reader(this.selectedFile)
           .setTagsToRead(['picture'])
@@ -247,13 +245,12 @@ body {
   padding: 0;
   transition: background-color 0.3s ease, color 0.3s ease;
 
-  /* 【新效果】动态渐变背景 */
+  /* 动态渐变背景 */
   background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
   background-size: 400% 400%;
   animation: animate-gradient 15s ease infinite;
 }
 
-/* 【新增】定义渐变背景的移动动画 */
 @keyframes animate-gradient {
   0% {
     background-position: 0% 50%;
@@ -272,14 +269,12 @@ body {
   min-height: 100vh;
   padding: 5vh 0;
   box-sizing: border-box;
-  /* 【修改】背景色现在有一定透明度，能透出底下的动态渐变 */
+  /* 半透明背景与毛玻璃效果 */
   background-color: rgba(18, 18, 18, 0.6);
-  /* 【新增】毛玻璃效果，让背景渐变显得更柔和、有质感 */
   backdrop-filter: blur(10px);
   transition: background-color 0.3s ease;
 }
 
-/* 【新增】浅色模式下的容器背景 */
 #app-container.light-theme {
   background-color: rgba(255, 255, 255, 0.6);
 }
@@ -319,7 +314,7 @@ body {
 }
 
 /* =================================================================
-   组件样式 (所有其他样式保持不变)
+   组件样式
  ================================================================= */
 .theme-switcher { background: none; border: none; color: var(--color-text-secondary); cursor: pointer; padding: 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: color 0.3s ease, background-color 0.3s ease; }
 .theme-switcher:hover { color: var(--color-text-primary); background-color: var(--color-card); }
@@ -364,7 +359,7 @@ audio::-webkit-media-controls-current-time-display, audio::-webkit-media-control
 @keyframes rotate-vinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* =================================================================
-   【新增】页脚样式
+   页脚样式
  ================================================================= */
 
 .app-footer {

@@ -14,10 +14,7 @@ UPLOAD_FOLDER = 'uploads'
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
-# ===============================================================
-# 【新增的诊断路由】
-# 这是一个最简单的路由，用于测试服务器是否在正常运行。
-# ===============================================================
+# 健康检查路由
 @app.route('/')
 def health_check():
     return "Backend is running!"
