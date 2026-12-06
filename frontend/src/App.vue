@@ -48,9 +48,12 @@
     </main>
 
     <footer class="app-footer">
-      <p>Crafted with ❤️ by the Gemini & Vue.js Team &copy; 2025</p>
+      <p>中山大学 SGES 2025 机器学习课程作业</p>
       <p><strong>制作团队：王怡潇、冯昱嘉、蔡意娴、刘奕志、胡育诚</strong></p>
-      <p>音乐分析技术由基于 腾讯MuQ-Mulan 的自训练模型 提供支持</p>
+      <p>
+        音乐分析技术基于 MuQ-MuLan 自训练模型 ·
+        <a href="https://github.com/Qua-Drant/Tuneprint" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      </p>
     </footer>
 
   </div>
@@ -375,6 +378,17 @@ audio::-webkit-media-controls-current-time-display, audio::-webkit-media-control
 .app-footer p {
   margin: 0.5rem 0; /* 为多行文本提供一些间距 */
   line-height: 1.5;
+}
+
+.app-footer a {
+  color: var(--color-accent);
+  font-weight: 600;
+  padding: 0;
+}
+
+.app-footer a:hover {
+  text-decoration: underline;
+  background-color: transparent;
 }
 
 /* =================================================================
