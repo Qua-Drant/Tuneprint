@@ -49,14 +49,14 @@ python -m unittest discover -s tests -t . -v
 
 ### `POST /analyze`
 
-- 请求：`multipart/form-data`，字段 `musicFile` 为音频文件（如 `.mp3`）。
+- 请求：`multipart/form-data`，字段 `musicFile` 为音频文件（支持 `.mp3`、`.wav`、`.flac`、`.ogg`、`.m4a`、`.aac`、`.wma`、`.opus`、`.webm`，单文件上限 50 MB）。
 - 成功（200）：
 
   ```json
   {"track_name": "示例曲目", "rating": 4.5, "comment": "这是一段由 AI 生成的评论。"}
   ```
 
-- 失败：`{"error": "错误描述"}`。缺少文件或文件名为空返回 400，模型处理失败返回 500。
+- 失败：`{"error": "错误描述"}`。缺少文件、文件名为空或格式不在白名单内返回 400；超过 50 MB 返回 413；模型处理失败返回通用提示文案（500），异常详情写入服务端日志。
 
 调用示例：
 
@@ -66,7 +66,7 @@ curl -F "musicFile=@song.mp3" http://localhost:5000/analyze
 
 ## 跨域
 
-使用 Flask-Cors，当前允许任意来源访问。
+使用 Flask-Cors，默认仅允许 `https://qua-drant.github.io` 访问；可通过环境变量 `CORS_ORIGINS` 配置允许的来源（多个来源用逗号分隔，例如 `CORS_ORIGINS=https://qua-drant.github.io,http://localhost:5173`）。
 
 ## 许可证
 
