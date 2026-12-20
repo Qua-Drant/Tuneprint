@@ -70,4 +70,4 @@ curl -F "musicFile=@song.mp3" http://localhost:5000/analyze
 
 ## 许可证
 
-[MIT](../LICENSE)
+本项目采用源码可见（source-available）许可协议 [MITNC-1.0（MIT + NO CLAUDE License）](../LICENSE)（`LicenseRef-MITNC-1.0`），详见 [LICENSE](../LICENSE)。

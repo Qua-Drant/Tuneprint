@@ -1,7 +1,7 @@
 # Tuneprint · 声纹
 
 [![Online Demo](https://img.shields.io/badge/Online_Demo-GitHub_Pages-1DB954?logo=github)](https://qua-drant.github.io/Tuneprint/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
 上传一段音乐，由基于 [MuQ-MuLan](https://github.com/tencent-ailab/MuQ) 音频-文本联合表征训练的深度学习模型给出星级评分与 AI 乐评。本项目为**中山大学 SGES 2025 机器学习课程作业**「音乐智能分析平台」的前端（Vue 3 + Vite）与后端（Flask）合并仓库。
 
@@ -22,7 +22,7 @@ Tuneprint/
 ├── .github/workflows/
 │   ├── frontend.yml       # 只在 frontend/ 变动时：lint、构建，main 上部署 Pages
 │   └── backend.yml        # 只在 backend/ 变动时：语法检查和单元测试
-└── LICENSE
+└── LICENSE                # MITNC-1.0（MIT + NO CLAUDE License）
 ```
 
 ## 前端
@@ -53,4 +53,4 @@ python -m unittest discover -s tests -t . -v
 
 ## 许可证
 
-[MIT](LICENSE)
+本项目采用源码可见（source-available）许可协议 [MITNC-1.0（MIT + NO CLAUDE License）](LICENSE)（`LicenseRef-MITNC-1.0`），详见 [LICENSE](LICENSE)。
