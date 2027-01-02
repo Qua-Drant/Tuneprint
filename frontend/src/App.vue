@@ -61,10 +61,8 @@
 
 <script>
 import axios from 'axios';
-
-// 导入 jsmediatags 的 UMD 构建版本
-import 'jsmediatags/dist/jsmediatags.min.js';
-const jsmediatags = window.jsmediatags;
+// 经打包工具引入时，jsmediatags 走模块导出，不会挂到 window 上，要用默认导入
+import jsmediatags from 'jsmediatags/dist/jsmediatags.min.js';
 
 import placeholderImage from './assets/vinyl-placeholder.jpg';
 import sampleResults from './data/sampleResults.json';
@@ -110,28 +108,30 @@ export default {
 
       this.musicObjectURL = URL.createObjectURL(this.selectedFile);
 
-      if (jsmediatags) {
-        new jsmediatags.Reader(this.selectedFile)
-          .setTagsToRead(['picture'])
-          .read({
-            onSuccess: (tag) => {
-              const nextCoverUrl = createCoverObjectUrl(tag.tags.picture);
+      new jsmediatags.Reader(this.selectedFile)
+        .setTagsToRead(['picture'])
+        .read({
+          onSuccess: (tag) => {
+            const nextCoverUrl = createCoverObjectUrl(tag.tags.picture);
+            if (!nextCoverUrl) return;
+            // 标签里的图片数据可能是坏的：能显示才换上，否则保留默认封面
+            const image = new Image();
+            image.onerror = () => revokeIfBlobUrl(nextCoverUrl);
+            image.onload = () => {
               if (this.isUnmounted || this.selectedFile !== file) {
                 revokeIfBlobUrl(nextCoverUrl);
                 return;
               }
               this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, nextCoverUrl, placeholderImage);
-            },
-            onError: (error) => {
-              if (this.isUnmounted || this.selectedFile !== file) return;
-              console.error('无法读取音频元数据:', error);
-              this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
-            }
-          });
-      } else {
-        console.error("jsmediatags 未能加载");
-        this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
-      }
+            };
+            image.src = nextCoverUrl;
+          },
+          onError: (error) => {
+            if (this.isUnmounted || this.selectedFile !== file) return;
+            console.error('无法读取音频元数据:', error);
+            this.albumArtUrl = replaceAlbumArtUrl(this.albumArtUrl, null, placeholderImage);
+          }
+        });
 
       const formData = new FormData();
       formData.append('musicFile', this.selectedFile);
