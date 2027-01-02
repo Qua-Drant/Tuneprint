@@ -1,2 +1,2 @@
 -r requirements.txt
-torch==2.13.0
+torch==2.15.0
